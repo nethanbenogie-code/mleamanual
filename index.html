@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLEA POS v6 – Firebase & Offline Multi‑Branch Manual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f7fc;
+            color: #1e2a3e;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 24px;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 2rem;
+            border-left: 6px solid #d4a853;
+            padding-left: 1rem;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+        h2 {
+            margin: 1.5rem 0 0.75rem 0;
+            color: #1e293b;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.3rem;
+        }
+        h3 {
+            margin: 1.2rem 0 0.5rem;
+            color: #2c3e66;
+        }
+        .badge {
+            display: inline-block;
+            background: #d4a85320;
+            color: #b8860b;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            margin-right: 0.5rem;
+        }
+        .note {
+            background: #eef2ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 12px;
+        }
+        .warning {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 12px;
+        }
+        .step {
+            background: #f8fafc;
+            margin: 0.8rem 0;
+            padding: 0.8rem 1rem;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .step strong {
+            color: #0f3b5c;
+        }
+        code {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 16px;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            margin: 1rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 0.6rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f1f5f9;
+        }
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1rem;
+        }
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0.5rem;
+            }
+            .step, .note {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📘 MLEA POS v6 – User Manual</h1>
+    <p style="font-size:1.1rem; color:#334155;">BIR‑Ready · Offline‑First · Multi‑Branch with Firebase Sync</p>
+    <p><strong>Version 6.0</strong> – For store owners, managers, and cashiers</p>
+
+    <div class="note">
+        ✅ This manual highlights the <strong>Firebase setup</strong> (cloud sync), offline operation, multi‑branch roles, and daily use.  
+        All features are included in one HTML file – no installation, no monthly fees (optional Firebase paid plan only if you exceed free quota).
+    </div>
+
+    <!-- ========================== 1. GETTING STARTED ========================= -->
+    <h2>1. First Launch – License Activation</h2>
+    <div class="step"><strong>🔐 1. License key</strong> – The first screen asks for a license key.  
+    Enter the key provided by the seller (or use demo key <code>MLEA-DEMO-UNLOCK-KEY1</code> for testing).  
+    Click <strong>Activate License</strong>. The system will verify online (or fallback to demo mode).</div>
+    <div class="step"><strong>👥 2. Pre‑loaded data</strong> – After activation you see the login screen with a default Admin user (PIN: <code>1234</code>).  
+    Use this to log in and start configuring your business.</div>
+
+    <h2>2. Initial Configuration (Admin)</h2>
+    <ul>
+        <li><strong>Branches</strong> – Go to <strong>Management → Branches</strong>. Add your store locations (e.g. "Main Branch", "South Mall").</li>
+        <li><strong>Users</strong> – Create cashiers and managers. Assign each user to a branch. Set 4‑digit PIN.</li>
+        <li><strong>Products</strong> – Add products with price, cost, stock, barcode, VAT classification, and optionally assign to a specific branch or keep global.</li>
+        <li><strong>BIR Setup</strong> – Fill in your registered business name, TIN, accreditation number, PTU, OR series, and VAT type.  
+            This ensures receipts and reports are BIR‑compliant.</li>
+        <li><strong>Settings</strong> – Choose currency, tax rate (default 12%), low stock threshold, receipt footer, default print mode (thermal/A4/ask).</li>
+    </ul>
+
+    <!-- ========================== 3. FIREBASE SETUP (MAIN HIGHLIGHT) ========================= -->
+    <h2>3. 🔥 Firebase Setup – Real‑Time Cloud Sync (Optional but Powerful)</h2>
+    <div class="note">
+        <strong>Why Firebase?</strong> – Seamless sync across multiple devices (cash registers, back‑office, owner’s phone).  
+        When one branch goes offline, it queues changes and syncs automatically when internet returns. No data loss.
+    </div>
+
+    <h3>3.1 Create a Firebase Project (free tier)</h3>
+    <div class="step"><strong>1.</strong> Go to <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> and sign in with your Google account.</div>
+    <div class="step"><strong>2.</strong> Click <strong>“Create a project”</strong> → give it a name (e.g., “MLEA POS Sync”) → disable Google Analytics (optional) → create.</div>
+    <div class="step"><strong>3.</strong> In the project overview, click <strong>“</> Web”</strong> icon to register a web app. Name it (e.g., “MLEA Terminal”).</div>
+    <div class="step"><strong>4.</strong> Copy the <strong>firebaseConfig</strong> object – it looks like this:
+    <pre>{
+  apiKey: "AIzaSyD...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+}</pre>
+    </div>
+    <div class="step"><strong>5.</strong> Enable Firestore Database: In Firebase Console → Build → Firestore Database → Create database.  
+    <strong>Start in test mode</strong> (for development; later you can add security rules). Choose location close to your region.</div>
+
+    <h3>3.2 Connect MLEA POS to Firebase</h3>
+    <div class="step"><strong>1.</strong> Inside MLEA POS, log in as Admin. Go to <strong>System → Firebase Setup</strong> (sidebar).</div>
+    <div class="step"><strong>2.</strong> Paste the entire JSON config into the textarea. It should be valid JSON (keys in double quotes). Example:
+    <pre>{"apiKey":"AIza...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}</pre>
+    </div>
+    <div class="step"><strong>3.</strong> Click <strong>“☁️ Connect Firebase”</strong>. A toast message will confirm connection.  
+    The top bar will show <span class="badge">☁️ Firebase</span> and a green dot when online.</div>
+    <div class="step"><strong>4.</strong> To push existing local data (products, users, sales) to the cloud, click <strong>“📤 Migrate All Local Data”</strong>.  
+    This ensures all devices start with the same master data.</div>
+    <div class="warning">
+        ⚠️ <strong>Security note:</strong> Firestore security rules should be configured to restrict read/write.  
+        For production, use Firebase Authentication (email/password) – MLEA POS supports it (you can enable the built‑in auth gate).  
+        The default “test mode” allows anyone with the config to access your data. Ask your developer to set up proper rules.
+    </div>
+
+    <h3>3.3 Offline & Sync Behaviour</h3>
+    <ul>
+        <li><strong>Fully offline:</strong> When internet is lost, the POS continues to work (add sales, products, etc.). All changes are queued locally.</li>
+        <li><strong>Auto‑sync:</strong> As soon as the connection is restored, the system pushes pending operations to Firebase and pulls updates from other devices.</li>
+        <li><strong>Conflict handling:</strong> Each record has a <code>id</code> and timestamp. The last write wins; OR numbers are handled atomically via cloud function (or local sequential).</li>
+        <li><strong>Sync status bar:</strong> At the bottom of the screen you see <span style="background:#2dd4a0; width:8px;height:8px;display:inline-block;border-radius:50%;"></span> cloud / offline status.</li>
+    </ul>
+
+    <!-- ========================== 4. MULTI‑BRANCH OFFLINE OPERATION ========================= -->
+    <h2>4. Multi‑Branch Operation – How Two Branches Work Offline</h2>
+    <div class="note">
+        <strong>Key concept:</strong> Each branch has its own cashiers and manager assigned to that branch.  
+        A cashier from Branch A <strong>cannot</strong> log into Branch B unless you create a separate user account for them in Branch B.  
+        The system maintains data separation by <code>branchId</code>.
+    </div>
+
+    <h3>4.1 Branch Roles & Permissions</h3>
+    <table>
+        <thead><tr><th>Role</th><th>Access scope</th><th>Can see other branches?</th></tr></thead>
+        <tbody>
+            <tr><td>Admin</td><td>All branches, all data (global)</td><td>✅ Yes (full control)</td></tr>
+            <tr><td>Manager</td><td>Only his assigned branch</td><td>❌ No – but can manage users, products, sales within his branch</td></tr>
+            <tr><td>Cashier</td><td>Only his assigned branch (POS, dashboard, sales history)</td><td>❌ No – cannot access settings, users, or other branches</td></tr>
+        </tbody>
+    </table>
+
+    <h3>4.2 Scenario: Two Branches Offline at the Same Time</h3>
+    <div class="step"><strong>Branch A (South Mall)</strong> – has cashier <em>Maria</em> (branchId=1) and manager <em>John</em> (branchId=1). They process sales, hold carts, perform X‑readings. All data stored locally in IndexedDB and queued for Firebase.</div>
+    <div class="step"><strong>Branch B (North Plaza)</strong> – has cashier <em>Ahmed</em> (branchId=2) and manager <em>Lisa</em> (branchId=2). They are completely independent. Their offline transactions never mix with Branch A’s data because every record stores the branchId and each device only syncs its own branch data (when using Firebase security rules or filtering).</div>
+    <div class="step"><strong>When internet returns:</strong> Both devices upload their queued changes to Firestore. Because the OR numbers are generated with branch prefix + counter (or cloud function), there is no collision. The admin at headquarters can see consolidated reports from all branches.</div>
+
+    <div class="warning">
+        💡 <strong>Important:</strong> If you want a single manager to oversee two branches, you have two options:
+        <ol style="margin-left:1.5rem; margin-top:0.5rem;">
+            <li>Promote them to <strong>Admin</strong> (full access to all branches).</li>
+            <li>Create two separate manager accounts (one per branch) – but they would have to log out/in to switch branches.</li>
+        </ol>
+        For most multi‑branch stores, the owner uses Admin, and each branch has its own manager (cashier supervisor).
+    </div>
+
+    <!-- ========================== 5. DAILY POS OPERATION ========================= -->
+    <h2>5. Daily POS Operation</h2>
+    <h3>5.1 Login</h3>
+    <ul>
+        <li>Select your name from the grid → Enter 4‑digit PIN → Press → (or Enter).</li>
+        <li>After 5 failed attempts, the account locks for 60 seconds.</li>
+        <li>Session timeout (default 30 minutes) auto‑logs out – inactivity resets timer.</li>
+    </ul>
+
+    <h3>5.2 Processing a Sale (POS Terminal)</h3>
+    <ul>
+        <li><strong>Add items</strong> – Click product grid, or scan barcode/SKU into the dedicated scanner field. Supports any USB/Bluetooth scanner.</li>
+        <li><strong>Cart management</strong> – Adjust quantities, apply item discount, remove items.</li>
+        <li><strong>Discounts</strong> – Senior Citizen (20%), PWD (20%), or custom promo discount. These are BIR‑compliant.</li>
+        <li><strong>Customer selection</strong> – Click “Add Customer” to attach a customer (earns loyalty points, auto‑applies SC/PWD if flagged).</li>
+        <li><strong>Payment</strong> – Enter cash amount (quick buttons: 20,50,100,200,500,1000) or use Card / Split Payment.</li>
+        <li><strong>Complete sale</strong> – System calculates VAT (or exempt), generates official receipt number, prints receipt (thermal/A4), and updates stock.</li>
+    </ul>
+
+    <h3>5.3 Holding & Resuming Carts</h3>
+    <p>Click “⏸ Hold” to save current cart. You can resume later from the POS screen (the held count badge). Useful for layaway or assisting another customer.</p>
+
+    <h3>5.4 Returns & Voiding</h3>
+    <ul>
+        <li><strong>Return</strong> – From sidebar “Returns & Refunds” → enter original OR number and reason → stock is restored, refund recorded for BIR.</li>
+        <li><strong>Void</strong> – From Sales History, click 🚫 on a transaction. Requires a reason and is permanently logged. Voided transactions adjust GAT.</li>
+    </ul>
+
+    <!-- ========================== 6. BIR COMPLIANCE FEATURES ========================= -->
+    <h2>6. BIR Compliance – Ready for Audit</h2>
+    <ul>
+        <li><strong>X‑Reading / Z‑Reading</strong> – Non‑reset and end‑of‑day summaries with Grand Accumulated Total (GAT). Print reports for BIR inspectors.</li>
+        <li><strong>Sales Book</strong> – Monthly journal listing all ORs, VATable sales, VAT amount, running total. Export to CSV or print.</li>
+        <li><strong>BIR Form 2550M</strong> – Monthly VAT declaration summary (estimated). Helps you file correctly via eBIRForms.</li>
+        <li><strong>OR/SI Series Management</strong> – Configure prefix, starting number, ending number. System automatically increments and warns when nearing end.</li>
+        <li><strong>Voided transactions audit trail</strong> – All voids are kept permanently with reason, voided by, timestamp.</li>
+    </ul>
+
+    <!-- ========================== 7. BACKUP & DATA SAFETY ========================= -->
+    <h2>7. Backup & Export</h2>
+    <div class="step"><strong>Full backup (JSON)</strong> – Go to <strong>Reports → Backup & Export</strong> → click “Full System Backup”. Save the file externally (cloud drive, USB).</div>
+    <div class="step"><strong>CSV exports</strong> – Sales, inventory, and BIR reports can be exported as CSV for Excel or accounting software.</div>
+    <div class="step"><strong>Restore</strong> – Use the file picker to restore a previous backup. <span class="warning">⚠️ This replaces all current data.</span></div>
+    <div class="note">💾 The system also monitors storage quota (IndexedDB / localStorage) and warns when storage is >70% full.</div>
+
+    <!-- ========================== 8. TROUBLESHOOTING & FAQ ========================= -->
+    <h2>8. Troubleshooting & FAQ</h2>
+    <h3>Firebase connection fails</h3>
+    <ul>
+        <li>Check that your Firestore database is created and security rules allow read/write (at least for testing: <code>allow read, write: if true;</code>).</li>
+        <li>Verify the JSON config is correct (no extra commas, all keys present).</li>
+        <li>Ensure the device has internet access (the sync bar shows offline).</li>
+    </ul>
+    <h3>Offline changes not syncing when back online</h3>
+    <ul><li>Open the Firebase Setup page – if the queue indicator shows pending operations, wait a few seconds. You can also click “Disconnect” and “Connect” again to retry.</li></ul>
+    <h3>Can I use the POS without Firebase at all?</h3>
+    <ul><li>Yes. The system works perfectly in “Local Storage” mode. All data stays on the device. You can still use backup/restore to move data between devices manually.</li></ul>
+    <h3>How do I update the OR counter after resetting GAT?</h3>
+    <ul><li>Only reset GAT when you receive a new PTU from BIR. The counter automatically resets to zero when you click “Reset GAT” (admin only). Afterwards, set the new series start in BIR Setup.</li></ul>
+    <h3>Forgot admin PIN?</h3>
+    <ul><li>You can manually edit the local storage: open browser developer tools → Application → Local Storage → modify the <code>mlea_users</code> entry for the admin user, change pin to e.g. "1234". Or restore a backup.</li></ul>
+
+    <!-- ========================== 9. SUPPORT & UPDATES ========================= -->
+    <h2>9. Support & Customisation</h2>
+    <p>MLEA POS v6 is delivered as a single HTML file. You can host it on any web server or run it locally. For custom modifications (receipt templates, additional reports, integration with other systems), contact the developer.</p>
+    <p>🔧 <strong>Recommended browser:</strong> Chrome, Edge, or any Chromium‑based browser for best offline & printing support.</p>
+    <p>📱 <strong>Install as PWA:</strong> When you open the POS in a browser, a banner will appear asking to “Install MLEA POS”. This adds an app icon to your home screen and enables offline caching.</p>
+
+    <div class="footer">
+        © MLEA POS v6 – BIR Ready · Offline Multi‑Branch POS · Manual version 1.0<br>
+        For support: contact your reseller or the technical support email provided upon purchase.
+    </div>
+</div>
+</body>
+</html>
